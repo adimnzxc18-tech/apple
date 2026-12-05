@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sen Bank Demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<style>
+/* Layout: một cột kiểu điện thoại, thẻ số dư, thanh tab dưới */
+:root{--bg:#eef4f2;--card:#fff;--fg:#10261f;--mute:#5a7169;--acc:#0b6b57;--on:#fff;--line:#d5e3de;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1714;--card:#14241f;--fg:#e4f1ec;--mute:#93ada4;--acc:#4cc2a4;--on:#06201a;--line:#27403a;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1714;--card:#14241f;--fg:#e4f1ec;--mute:#93ada4;--acc:#4cc2a4;--on:#06201a;--line:#27403a;--bad:#ff8a80;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 'Be Vietnam Pro',system-ui,sans-serif}
+main{max-width:430px;margin:auto;padding-block:16px 24px;padding-inline:16px;display:grid;gap:14px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0}small{color:var(--mute)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.hero{background:var(--acc);color:var(--on);border-radius:18px;padding:18px}
+.hero b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--bg);padding-block:8px}
+button,input,select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--card);color:var(--fg);min-width:0}
+button{cursor:pointer}.pri,nav button[aria-current=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+nav button{padding:8px 2px;font-size:12px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+label{display:grid;gap:4px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.amt{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}.in{color:var(--acc)}
+progress{width:100%;accent-color:var(--acc)}
+#msg{min-height:1.5em;font-weight:500}#msg.err{color:var(--bad)}
+</style>
+<main>
+<header><h1>Sen Bank</h1><small>Bản demo, ngân hàng hư cấu, dữ liệu giả. Không nhập thông tin thật.</small></header>
+<div id="msg" role="status"></div>
+<div id="view" style="display:grid;gap:14px"></div>
+<nav id="nav"></nav>
+</main>
+<script>
+const fresh=()=>({bal:25400000,save:8000000,goal:20000000,locked:false,limit:10000000,
+bills:[{n:'Tiền điện',v:642000},{n:'Tiền nước',v:185000},{n:'Internet',v:220000}],
+tx:[{n:'Lương tháng 11',v:18000000,d:'01/12'},{n:'Siêu thị',v:-735000,d:'02/12'},{n:'Cà phê',v:-65000,d:'04/12'}]});
+let s=fresh(),tab=0;
+try{const x=JSON.parse(localStorage.getItem('sen'));if(x&&x.tx)s=x}catch(e){}
+const $=i=>document.getElementById(i),f=n=>n.toLocaleString('vi-VN')+' ₫';
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const row=t=>`<div class="row"><span>${esc(t.n)}<br><small>${t.d}</small></span><span class="amt ${t.v>0?'in':''}">${t.v>0?'+':''}${f(t.v)}</span></div>`;
+function say(t,err){$('msg').textContent=t;$('msg').className=err?'err':''}
+function log(n,v){const d=new Date();s.tx.unshift({n,v,d:d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})})}
+function check(a){if(!Number.isInteger(a)||a<=0)return'Nhập số tiền lớn hơn 0.';if(a>s.bal)return'Số dư không đủ.';return''}
+const views=[
+['Tổng quan',()=>`<div class="hero">Số dư tài khoản demo<b>${f(s.bal)}</b>Tiết kiệm: ${f(s.save)}</div><div class="box"><h2>Lịch sử giao dịch</h2>${s.tx.map(row).join('')}</div><button data-a="reset">Đặt lại dữ liệu mẫu</button>`],
+['Chuyển',()=>`<form class="box" id="tf"><h2>Chuyển tiền</h2><small>Số dư: ${f(s.bal)}</small><label>Người nhận<select id="to"><option>Người nhận mẫu A</option><option>Người nhận mẫu B</option><option>Người nhận mẫu C</option></select></label><label>Số tiền (₫)<input id="am" type="number" min="1" step="1" inputmode="numeric"></label><label>Nội dung<input id="note" maxlength="60"></label><button class="pri">Chuyển tiền</button></form>`],
+['Hóa đơn',()=>`<div class="box"><h2>Thanh toán hóa đơn</h2>${s.bills.length?s.bills.map((b,i)=>`<div class="row"><span>${b.n}<br><small>${f(b.v)}</small></span><button class="pri" data-a="pay" data-i="${i}">Thanh toán</button></div>`).join(''):'<small>Bạn đã thanh toán hết hóa đơn.</small>'}</div>`],
+['Tiết kiệm',()=>`<div class="box"><h2>Quỹ du lịch</h2><span class="amt">${f(s.save)} / ${f(s.goal)}</span><progress max="${s.goal}" value="${s.save}"></progress><label>Số tiền (₫)<input id="sv" type="number" min="1" step="1" inputmode="numeric"></label><button class="pri" data-a="dep">Gửi vào quỹ</button><button data-a="wd">Rút về tài khoản</button></div>`],
+['Thẻ',()=>`<div class="hero">Thẻ ghi nợ demo<b>•••• 0000</b>${s.locked?'Đang khóa':'Đang hoạt động'}</div><div class="box"><button data-a="lock">${s.locked?'Mở khóa thẻ':'Khóa thẻ'}</button><label>Hạn mức mỗi ngày: <span id="lv" class="amt">${f(s.limit)}</span><input id="lim" type="range" min="1000000" max="50000000" step="1000000" value="${s.limit}"></label></div>`]];
+function draw(){$('view').innerHTML=views[tab][1]();$('nav').innerHTML=views.map((v,i)=>`<button data-t="${i}" aria-current="${i==tab}">${v[0]}</button>`).join('');try{localStorage.setItem('sen',JSON.stringify(s))}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.t){tab=+b.dataset.t;say('');draw();return}
+const a=b.dataset.a;if(!a)return;let m='',er='';
+if(a=='reset'){s=fresh();m='Đã đặt lại dữ liệu mẫu.'}
+if(a=='pay'){const x=s.bills[b.dataset.i];er=check(x.v);if(!er){s.bal-=x.v;log(x.n,-x.v);s.bills.splice(b.dataset.i,1);m='Đã thanh toán '+x.n+' (giả lập).'}}
+if(a=='dep'||a=='wd'){const v=Number($('sv').value);er=a=='dep'?check(v):(!Number.isInteger(v)||v<=0?'Nhập số tiền lớn hơn 0.':v>s.save?'Quỹ không đủ tiền.':'');if(!er){const k=a=='dep'?v:-v;s.bal-=k;s.save+=k;log(a=='dep'?'Gửi tiết kiệm':'Rút tiết kiệm',-k);m='Đã cập nhật quỹ.'}}
+if(a=='lock'){s.locked=!s.locked;m=s.locked?'Đã khóa thẻ.':'Đã mở khóa thẻ.'}
+say(er||m,!!er);if(!er)draw()});
+document.addEventListener('submit',e=>{e.preventDefault();const v=Number($('am').value),er=check(v);if(er)return say(er,true);
+const to=$('to').value,n=$('note').value.trim();s.bal-=v;log('Chuyển đến '+to+(n?': '+n:''),-v);draw();say('Đã chuyển '+f(v)+' (giả lập).')});
+document.addEventListener('input',e=>{if(e.target.id=='lim'){s.limit=+e.target.value;$('lv').textContent=f(s.limit);try{localStorage.setItem('sen',JSON.stringify(s))}catch(x){}}});
+draw();
+</script>
+
+</body></html>

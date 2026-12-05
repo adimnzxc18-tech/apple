@@ -1,0 +1,6 @@
+{
+  "appId": "com.demo.senbank",
+  "appName": "Sen Bank Demo",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
